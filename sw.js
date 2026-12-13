@@ -1,11 +1,11 @@
-const CACHE_NAME = "parametr-shell-v21";
+const CACHE_NAME = "parametr-shell-v22";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./tools.html",
   "./assets/css/style.css?v=10",
   "./assets/css/glass.css",
-  "./assets/js/app.js?v=11",
+  "./assets/js/app.js?v=12",
   "./manifest.webmanifest",
   "./assets/icon.svg?v=2"
 ];
