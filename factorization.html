@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تجزیه به عوامل اول | پارامتر</title>
+  <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/glass.css">
+  <style>
+    .tools-content { max-width:1180px; margin:0 auto; padding:30px clamp(14px,3vw,42px) 48px; }
+    .tools-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    .tools-header h1 { margin:0; font-size:clamp(25px,4vw,36px); }
+    .tools-header p { margin:7px 0 0; color:var(--muted); line-height:1.9; }
+    .tools-header-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .tools-section { margin:0 0 18px; padding:clamp(16px,2.5vw,24px); }
+    .tools-section h2 { margin:0 0 14px; font-size:19px; }
+    .tools-form-row,.tools-tiling-controls { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
+    .tools-form-row label,.tools-tiling-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
+    .tools-form-row input:not([type=color]),.tools-form-row select,.tools-tiling-controls input,.tools-tiling-controls select { min-width:130px; }
+    .tools-form-row button,.tools-tiling-controls button { min-height:40px; }
+    .tools-result { min-height:26px; margin:12px 0 0; color:var(--cyan); overflow-wrap:anywhere; }
+    .tools-graph-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; margin-bottom:14px; }
+    .tools-graph-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
+    .tools-graph-controls input { width:100%; min-width:0; }
+    .tools-graph-range { grid-column:1/-1; display:flex!important; align-items:center; gap:12px!important; }
+    .tools-graph-range input { flex:1; }
+    .tools-graph-help,.tools-note { color:var(--muted); font-size:11px; line-height:1.9; overflow-wrap:anywhere; }
+    .tools-canvas-frame { width:100%; height:clamp(260px,48vw,430px); overflow:hidden; border:1px solid var(--line); border-radius:15px; background:var(--surface-2); }
+    #graph { display:block; width:100%; height:100%; background:transparent; }
+    .tools-tiling-controls { margin-bottom:14px; }
+    .tools-tiling-controls input[type=color] { min-width:48px; width:52px; padding:4px; }
+    .tools-board-frame { width:100%; overflow:hidden; border:1px solid var(--line); border-radius:15px; background-color:var(--surface-2); background-image:linear-gradient(rgba(120,150,190,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,190,.06) 1px,transparent 1px); background-size:22px 22px; }
+    #board { display:block; width:100%; height:auto; aspect-ratio:4/3; touch-action:none; background:transparent; }
+    @media(max-width:620px) {
+      .tools-content { padding:20px 13px 36px; }
+      .tools-header { align-items:flex-start; flex-direction:column; }
+      .tools-graph-controls { grid-template-columns:1fr; }
+      .tools-graph-range { grid-column:auto; }
+      .tools-form-row input:not([type=color]),.tools-form-row select { flex:1; min-width:0; }
+      .tools-tiling-controls>* { flex:1 1 42%; }
+      .tools-tiling-controls button { flex:1 1 28%; }
+    }
+
+  </style>
+</head>
+<body>
+<main class="content tools-content">
+  <header class="tools-header">
+    <div><span class="eyebrow">NUMBER THEORY · FACTORIZATION</span><h1>تجزیه به عوامل اول</h1><p>عدد را وارد کن تا تجزیهٔ یکتای آن به عوامل اول را ببینی.</p></div>
+    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← بازگشت به صفحه اصلی</a><button class="icon-button" id="toolsThemeToggle" type="button" aria-label="تغییر پوسته">☾</button></div>
+  </header>
+  <section class="panel tools-section" id="factorization">
+    <div class="panel-heading"><div><span class="eyebrow">NUMBER THEORY</span><h2>تجزیه به عوامل اول</h2></div><span class="panel-icon cyan">∏</span></div>
+    <div class="tools-form-row"><label>عدد صحیح مثبت<input id="num" type="text" inputmode="numeric" placeholder="مثلاً ۳۶۰"></label><button class="btn btn-primary" id="factorBtn">تجزیه کن</button></div>
+    <p class="tools-result" id="factors" dir="ltr" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const savedTheme = localStorage.getItem('mathora-theme');
+if (savedTheme === 'light') document.documentElement.dataset.theme = 'light';
+const themeButton = $('toolsThemeToggle');
+const syncToolsTheme = () => { if (themeButton) themeButton.textContent = document.documentElement.dataset.theme === 'light' ? '☀' : '☾'; };
+syncToolsTheme();
+themeButton?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('mathora-theme', next); } catch (error) {}
+  syncToolsTheme();
+});
+
+// Persian and Arabic digits to English
+const toEnglish = (text) =>
+  text.replace(/[۰-۹٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d) % 10);
+
+
+/* ---------- Prime factors ---------- */
+$('factorBtn').onclick = () => {
+  let n = Number(toEnglish($('num').value.trim()));
+
+  if (!Number.isInteger(n) || n < 1 || n > 1e12) {
+    $('factors').textContent = 'یک عدد صحیح مثبت بین ۱ و ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.';
+    return;
+  }
+
+  if (n === 1) {
+    $('factors').textContent = '۱ هیچ عامل اولی ندارد.';
+    return;
+  }
+
+  const original = n;
+  const powers = new Map();
+
+  for (let p = 2; p * p <= n; p++) {
+    while (n % p === 0) {
+      powers.set(p, (powers.get(p) || 0) + 1);
+      n /= p;
+    }
+  }
+  if (n > 1) powers.set(n, (powers.get(n) || 0) + 1);
+
+  const parts = [...powers].map(([p, k]) => (k > 1 ? `${p}^${k}` : p));
+  $('factors').textContent = `${original} = ${parts.join(' × ')}`;
+};
+
+
+</script>
+</body>
+</html>
