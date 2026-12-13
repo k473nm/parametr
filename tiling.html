@@ -101,6 +101,12 @@ canvas {
 }
 .hint { color: var(--mut); font-size: 0.85rem; }
 a { color: #9ff3e6; }
+.pattern-library { grid-column:1/-1; }
+.pattern-picks { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0; }
+.pattern-picks button.active { outline:2px solid var(--teal); outline-offset:2px; }
+.pattern-preview { width:100%; aspect-ratio:16/7; min-height:220px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#080d1c; }
+.pattern-preview svg { display:block; width:100%; height:100%; }
+@media(max-width:620px) { .pattern-preview { aspect-ratio:1/1; } .pattern-picks button { flex:1 1 42%; } }
 </style>
 </head>
 <body>
@@ -166,6 +172,22 @@ a { color: #9ff3e6; }
 
   <section class='glass'>
     <canvas id='board' width='800' height='600'></canvas>
+  </section>
+
+
+  <section class='glass pattern-library'>
+    <h2>الگوهای آمادهٔ کاشی‌کاری</h2>
+    <p class='hint'>برای دیدن نحوهٔ تکرار هر شکل، یکی از الگوها را انتخاب کن.</p>
+    <div class='pattern-picks'>
+      <button class='ghost' data-pattern='rightTriangle'>مثلث قائم‌الزاویه</button>
+      <button class='ghost' data-pattern='trapezoid'>ذوزنقه</button>
+      <button class='ghost' data-pattern='rhombus'>لوزی</button>
+      <button class='ghost' data-pattern='square'>مربع</button>
+      <button class='ghost' data-pattern='triangle'>مثلث متساوی‌الاضلاع</button>
+      <button class='ghost' data-pattern='hexagon'>شش‌ضلعی</button>
+    </div>
+    <div class='pattern-preview' id='patternPreview' aria-live='polite'></div>
+    <p class='hint' id='patternTitle'>الگوی مثلث قائم‌الزاویه</p>
   </section>
 
 </main>
@@ -507,6 +529,27 @@ document.addEventListener('keydown', (e) => {
     $('del').click();
   }
 });
+
+
+/* ---------- Repeating tessellation previews ---------- */
+const patternLibrary = {
+  rightTriangle: { title:'کاشی‌کاری مثلث قائم‌الزاویه', w:100, h:100, shape:"<path d='M0 0H100V100H0Z M0 0L100 100 M100 0L0 100' fill='#1b3d5b' fill-opacity='.7' stroke='#55e5f2' stroke-width='2.4'/>" },
+  trapezoid: { title:'کاشی‌کاری ذوزنقه‌ای', w:100, h:140, shape:"<path d='M20 0H80L100 70H0Z M0 70H100L80 140H20Z' fill='#1b3d5b' stroke='#55e5f2' stroke-width='2.4'/>" },
+  rhombus: { title:'شبکهٔ لوزی‌ها', w:50, h:70, shape:"<path d='M0 0H50L100 70H50Z' fill='#24476a' stroke='#55e5f2' stroke-width='2.4'/>" },
+  square: { title:'شبکهٔ منظم مربع‌ها', w:100, h:100, shape:"<path d='M0 0H100V100H0Z M50 0V100 M0 50H100' fill='#183c59' stroke='#55e5f2' stroke-width='2.4'/>" },
+  triangle: { title:'کاشی‌کاری مثلث متساوی‌الاضلاع', w:100, h:86.603, shape:"<path d='M0 0H100V86.603H0Z M0 0L50 86.603L100 0 M-50 86.603L0 0L50 86.603L100 0L150 86.603' fill='#173b55' fill-opacity='.7' stroke='#55e5f2' stroke-width='2.4'/>" },
+  hexagon: { title:'شبکهٔ شش‌ضلعی', w:100, h:86.603, shape:"<path d='M25 0H75L100 43.301L75 86.603H25L0 43.301Z M125 0H175L200 43.301L175 86.603H125L100 43.301Z' fill='#173b55' stroke='#55e5f2' stroke-width='2.4'/>" }
+};
+function showPattern(kind) {
+  const item = patternLibrary[kind];
+  if (!item) return;
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 420' role='img' aria-label='"+item.title+"'><defs><pattern id='repeatTile' width='"+item.w+"' height='"+item.h+"' patternUnits='userSpaceOnUse'>"+item.shape+"</pattern><radialGradient id='patternGlow'><stop offset='0' stop-color='#315d85' stop-opacity='.35'/><stop offset='1' stop-color='#0b1020' stop-opacity='0'/></radialGradient></defs><rect width='640' height='420' fill='#080d1c'/><rect width='640' height='420' fill='url(#patternGlow)'/><rect width='640' height='420' fill='url(#repeatTile)'/></svg>";
+  $('patternPreview').innerHTML = svg;
+  $('patternTitle').textContent = item.title + ' · تکرار منظم بدون فاصله';
+  document.querySelectorAll('[data-pattern]').forEach((button) => button.classList.toggle('active', button.dataset.pattern === kind));
+}
+document.querySelectorAll('[data-pattern]').forEach((button) => button.addEventListener('click', () => showPattern(button.dataset.pattern)));
+showPattern('rightTriangle');
 
 /* ---------- Start ---------- */
 updateKindFields();
