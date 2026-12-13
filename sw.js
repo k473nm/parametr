@@ -1,4 +1,4 @@
-const CACHE_NAME = "parametr-shell-v24";
+const CACHE_NAME = "parametr-shell-v25";
 const APP_SHELL = [
   "./",
   "./index.html",
