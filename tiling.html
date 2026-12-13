@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang='fa' dir='rtl'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>کاشی‌کاری تعاملی | پارامتر</title>
+<style>
+:root {
+  --bg: #070b18;
+  --glass: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.18);
+  --tx: #eef1ff;
+  --mut: #a5aed0;
+  --teal: #2dd4bf;
+  --indigo: #818cf8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.7 Vazirmatn, Tahoma, sans-serif;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(45, 212, 191, 0.3), transparent 32%),
+    radial-gradient(circle at 80% 25%, rgba(129, 140, 248, 0.32), transparent 32%),
+    radial-gradient(circle at 55% 85%, rgba(244, 114, 182, 0.22), transparent 32%);
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 14px;
+}
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; }
+}
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 14px;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 45px rgba(0, 0, 0, 0.2);
+}
+h1 { font-size: 1.3rem; margin: 0 0 6px; }
+h2 { font-size: 1rem; margin: 14px 0 6px; color: var(--teal); }
+label {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  color: var(--mut);
+  font-size: 0.9rem;
+}
+input, select, button {
+  font: inherit;
+  color: var(--tx);
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(15, 22, 45, 0.7);
+  padding: 0 10px;
+}
+input[type='range'] { padding: 0; accent-color: var(--teal); }
+input[type='color'] { padding: 2px; width: 100%; }
+input[type='checkbox'] { min-height: auto; width: 18px; height: 18px; }
+button {
+  cursor: pointer;
+  margin: 3px 0;
+  background: linear-gradient(120deg, var(--teal), var(--indigo));
+  color: #07111f;
+  font-weight: 700;
+  border: 0;
+}
+button.ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  background: #080d1c;
+  touch-action: none;
+  display: block;
+}
+.hint { color: var(--mut); font-size: 0.85rem; }
+a { color: #9ff3e6; }
+</style>
+</head>
+<body>
+<main>
+
+  <aside class='glass'>
+    <a href='./index.html'>← خانه</a>
+    <h1>کاشی‌کاری</h1>
+
+    <h2>شکل جدید</h2>
+    <select id='kind'>
+      <option value='poly'>چندضلعی منظم</option>
+      <option value='rect'>مستطیل</option>
+      <option value='rhombus'>لوزی</option>
+    </select>
+    <label id='nField'>تعداد ضلع (۳ تا ۲۴)
+      <input id='n' type='number' min='3' max='24' value='6'>
+    </label>
+    <label>طول ضلع
+      <input id='size' type='number' min='10' max='300' value='70'>
+    </label>
+    <label id='heightField'>ارتفاع مستطیل
+      <input id='height' type='number' min='10' max='300' value='45'>
+    </label>
+    <label id='skewField'>زاویهٔ لوزی (درجه)
+      <input id='skew' type='range' min='30' max='150' value='60'>
+    </label>
+    <label>رنگ
+      <input id='color' type='color' value='#2dd4bf'>
+    </label>
+    <button id='add'>افزودن به صفحه</button>
+
+    <h2>کاشی انتخاب‌شده</h2>
+    <label>چرخش
+      <input id='rot' type='range' min='0' max='360' value='0'>
+    </label>
+    <label>اندازه (٪)
+      <input id='scale' type='range' min='40' max='200' value='100'>
+    </label>
+    <label>شفافیت (٪)
+      <input id='alpha' type='range' min='20' max='100' value='85'>
+    </label>
+    <div class='row'>
+      <button id='dup' class='ghost'>تکثیر</button>
+      <button id='mirror' class='ghost'>آینه</button>
+    </div>
+    <button id='del' class='ghost'>حذف کاشی</button>
+
+    <h2>صفحه</h2>
+    <div class='row'>
+      <button id='undo' class='ghost'>واگرد</button>
+      <button id='clear' class='ghost'>پاک کردن</button>
+    </div>
+    <label class='check'><input id='snap' type='checkbox' checked> چسباندن رأس‌ها</label>
+    <label class='check'><input id='grid' type='checkbox' checked> نمایش شبکه</label>
+    <button id='png' class='ghost'>ذخیرهٔ تصویر PNG</button>
+
+    <p class='hint'>کاشی را بکشید. کلیدهای جهت‌نما جابه‌جا می‌کنند (با Shift سریع‌تر). Ctrl+Z واگرد است و Delete حذف می‌کند.</p>
+    <p class='hint'>تعداد کاشی‌ها: <span id='count'>0</span></p>
+  </aside>
+
+  <section class='glass'>
+    <canvas id='board' width='800' height='600'></canvas>
+  </section>
+
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const board = $('board');
+const ctx = board.getContext('2d');
+const W = 800;
+const H = 600;
+const SNAP_DIST = 14;
+
+let tiles = [];
+let selIndex = -1;
+let history = [];
+let drag = null;
+
+const sel = () => tiles[selIndex] || null;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || lo));
+
+/* ---------- History ---------- */
+function commit() {
+  history.push(JSON.stringify({ tiles, selIndex }));
+  if (history.length > 80) history.shift();
+}
+
+function undo() {
+  if (!history.length) return;
+  const state = JSON.parse(history.pop());
+  tiles = state.tiles;
+  selIndex = state.selIndex;
+  refresh();
+}
+
+/* ---------- Geometry ---------- */
+function vertices(t) {
+  const s = t.size * t.scale;
+  let local = [];
+
+  if (t.kind === 'poly') {
+    const R = s / (2 * Math.sin(Math.PI / t.n));
+    for (let i = 0; i < t.n; i++) {
+      const a = (2 * Math.PI * i) / t.n - Math.PI / 2;
+      local.push([R * Math.cos(a), R * Math.sin(a)]);
+    }
+  } else if (t.kind === 'rect') {
+    const w = s / 2;
+    const h = (t.height * t.scale) / 2;
+    local = [[-w, -h], [w, -h], [w, h], [-w, h]];
+  } else {
+    const half = (t.skew * Math.PI) / 360;
+    const p = s * Math.cos(half);
+    const q = s * Math.sin(half);
+    local = [[-p, 0], [0, -q], [p, 0], [0, q]];
+  }
+
+  const c = Math.cos(t.angle);
+  const sn = Math.sin(t.angle);
+  return local.map(([x, y]) => {
+    const fx = t.flip ? -x : x;
+    return [t.x + fx * c - y * sn, t.y + fx * sn + y * c];
+  });
+}
+
+function pointInside(poly, x, y) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    const crosses = (yi > y) !== (yj > y);
+    if (crosses && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function findTile(x, y) {
+  for (let i = tiles.length - 1; i >= 0; i--) {
+    if (pointInside(vertices(tiles[i]), x, y)) return i;
+  }
+  return -1;
+}
+
+/* ---------- Drawing ---------- */
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = 0; y <= H; y += 20) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  if ($('grid').checked) drawGrid();
+
+  if (!tiles.length) {
+    ctx.fillStyle = '#a5aed0';
+    ctx.font = '16px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText('یک شکل بسازید و روی صفحه بکشید', W / 2, H / 2);
+    return;
+  }
+
+  tiles.forEach((t, i) => {
+    const poly = vertices(t);
+    ctx.beginPath();
+    poly.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+
+    ctx.globalAlpha = t.alpha;
+    ctx.fillStyle = t.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.lineWidth = i === selIndex ? 3 : 1.2;
+    ctx.strokeStyle = i === selIndex ? '#ffffff' : 'rgba(255, 255, 255, 0.55)';
+    ctx.stroke();
+  });
+}
+
+/* ---------- Panel ---------- */
+function refresh() {
+  const t = sel();
+  ['rot', 'scale', 'alpha', 'dup', 'mirror', 'del'].forEach((id) => {
+    $(id).disabled = !t;
+  });
+  if (t) {
+    $('rot').value = Math.round((((t.angle * 180) / Math.PI) % 360 + 360) % 360);
+    $('scale').value = Math.round(t.scale * 100);
+    $('alpha').value = Math.round(t.alpha * 100);
+  }
+  $('count').textContent = tiles.length;
+  draw();
+}
+
+function updateKindFields() {
+  const k = $('kind').value;
+  $('nField').style.display = k === 'poly' ? '' : 'none';
+  $('heightField').style.display = k === 'rect' ? '' : 'none';
+  $('skewField').style.display = k === 'rhombus' ? '' : 'none';
+}
+
+$('kind').onchange = updateKindFields;
+
+$('add').onclick = () => {
+  commit();
+  tiles.push({
+    kind: $('kind').value,
+    n: clamp($('n').value, 3, 24),
+    size: clamp($('size').value, 10, 300),
+    height: clamp($('height').value, 10, 300),
+    skew: clamp($('skew').value, 30, 150),
+    color: $('color').value,
+    alpha: 0.85,
+    x: W / 2,
+    y: H / 2,
+    angle: 0,
+    scale: 1,
+    flip: false
+  });
+  selIndex = tiles.length - 1;
+  refresh();
+};
+
+/* Save a snapshot before a slider starts changing, so undo works */
+['rot', 'scale', 'alpha'].forEach((id) => {
+  $(id).addEventListener('pointerdown', () => commit());
+});
+
+$('rot').oninput = () => {
+  const t = sel();
+  if (!t) return;
+  t.angle = (Number($('rot').value) * Math.PI) / 180;
+  draw();
+};
+
+$('scale').oninput = () => {
+  const t = sel();
+  if (!t) return;
+  t.scale = Number($('scale').value) / 100;
+  draw();
+};
+
+$('alpha').oninput = () => {
+  const t = sel();
+  if (!t) return;
+  t.alpha = Number($('alpha').value) / 100;
+  draw();
+};
+
+$('dup').onclick = () => {
+  const t = sel();
+  if (!t) return;
+  commit();
+  tiles.push({ ...t, x: t.x + 30, y: t.y + 30 });
+  selIndex = tiles.length - 1;
+  refresh();
+};
+
+$('mirror').onclick = () => {
+  const t = sel();
+  if (!t) return;
+  commit();
+  t.flip = !t.flip;
+  refresh();
+};
+
+$('del').onclick = () => {
+  if (selIndex < 0) return;
+  commit();
+  tiles.splice(selIndex, 1);
+  selIndex = -1;
+  refresh();
+};
+
+$('undo').onclick = undo;
+
+$('clear').onclick = () => {
+  if (!tiles.length) return;
+  commit();
+  tiles = [];
+  selIndex = -1;
+  refresh();
+};
+
+$('png').onclick = () => {
+  board.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tiling.png';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+};
+
+$('grid').onchange = draw;
+
+/* ---------- Pointer ---------- */
+function position(e) {
+  const box = board.getBoundingClientRect();
+  return [
+    ((e.clientX - box.left) * W) / box.width,
+    ((e.clientY - box.top) * H) / box.height
+  ];
+}
+
+board.onpointerdown = (e) => {
+  const [x, y] = position(e);
+  selIndex = findTile(x, y);
+  if (selIndex >= 0) {
+    commit();
+    drag = { last: [x, y] };
+    board.setPointerCapture(e.pointerId);
+  }
+  refresh();
+};
+
+board.onpointermove = (e) => {
+  if (!drag) return;
+  const [x, y] = position(e);
+  const t = sel();
+  t.x += x - drag.last[0];
+  t.y += y - drag.last[1];
+  drag.last = [x, y];
+  draw();
+};
+
+board.onpointerup = board.onpointercancel = () => {
+  if (drag && $('snap').checked) snapSelected();
+  drag = null;
+  refresh();
+};
+
+/* Move the selected tile so its nearest vertex meets a vertex of another tile */
+function snapSelected() {
+  const t = sel();
+  if (!t) return;
+  const mine = vertices(t);
+  let best = SNAP_DIST;
+  let move = null;
+
+  tiles.forEach((other, i) => {
+    if (i === selIndex) return;
+    for (const [ax, ay] of mine) {
+      for (const [bx, by] of vertices(other)) {
+        const d = Math.hypot(bx - ax, by - ay);
+        if (d < best) {
+          best = d;
+          move = [bx - ax, by - ay];
+        }
+      }
+    }
+  });
+
+  if (move) {
+    t.x += move[0];
+    t.y += move[1];
+  }
+}
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    undo();
+    return;
+  }
+
+  const t = sel();
+  if (!t) return;
+
+  const step = e.shiftKey ? 10 : 2;
+  const moves = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, -step],
+    ArrowDown: [0, step]
+  };
+
+  if (moves[e.key]) {
+    e.preventDefault();
+    commit();
+    t.x += moves[e.key][0];
+    t.y += moves[e.key][1];
+    draw();
+  } else if (e.key === 'Delete') {
+    $('del').click();
+  }
+});
+
+/* ---------- Start ---------- */
+updateKindFields();
+refresh();
+</script>
+</body>
+</html>
