@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رسم نمودار تابع | پارامتر</title>
+  <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/glass.css">
+  <style>
+    .tools-content { max-width:1180px; margin:0 auto; padding:30px clamp(14px,3vw,42px) 48px; }
+    .tools-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    .tools-header h1 { margin:0; font-size:clamp(25px,4vw,36px); }
+    .tools-header p { margin:7px 0 0; color:var(--muted); line-height:1.9; }
+    .tools-header-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .tools-section { margin:0 0 18px; padding:clamp(16px,2.5vw,24px); }
+    .tools-section h2 { margin:0 0 14px; font-size:19px; }
+    .tools-form-row,.tools-tiling-controls { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
+    .tools-form-row label,.tools-tiling-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
+    .tools-form-row input:not([type=color]),.tools-form-row select,.tools-tiling-controls input,.tools-tiling-controls select { min-width:130px; }
+    .tools-form-row button,.tools-tiling-controls button { min-height:40px; }
+    .tools-result { min-height:26px; margin:12px 0 0; color:var(--cyan); overflow-wrap:anywhere; }
+    .tools-graph-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; margin-bottom:14px; }
+    .tools-graph-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
+    .tools-graph-controls input { width:100%; min-width:0; }
+    .tools-graph-range { grid-column:1/-1; display:flex!important; align-items:center; gap:12px!important; }
+    .tools-graph-range input { flex:1; }
+    .tools-graph-help,.tools-note { color:var(--muted); font-size:11px; line-height:1.9; overflow-wrap:anywhere; }
+    .tools-canvas-frame { width:100%; height:clamp(260px,48vw,430px); overflow:hidden; border:1px solid var(--line); border-radius:15px; background:var(--surface-2); }
+    #graph { display:block; width:100%; height:100%; background:transparent; }
+    .tools-tiling-controls { margin-bottom:14px; }
+    .tools-tiling-controls input[type=color] { min-width:48px; width:52px; padding:4px; }
+    .tools-board-frame { width:100%; overflow:hidden; border:1px solid var(--line); border-radius:15px; background-color:var(--surface-2); background-image:linear-gradient(rgba(120,150,190,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,190,.06) 1px,transparent 1px); background-size:22px 22px; }
+    #board { display:block; width:100%; height:auto; aspect-ratio:4/3; touch-action:none; background:transparent; }
+    @media(max-width:620px) {
+      .tools-content { padding:20px 13px 36px; }
+      .tools-header { align-items:flex-start; flex-direction:column; }
+      .tools-graph-controls { grid-template-columns:1fr; }
+      .tools-graph-range { grid-column:auto; }
+      .tools-form-row input:not([type=color]),.tools-form-row select { flex:1; min-width:0; }
+      .tools-tiling-controls>* { flex:1 1 42%; }
+      .tools-tiling-controls button { flex:1 1 28%; }
+    }
+
+  </style>
+</head>
+<body>
+<main class="content tools-content">
+  <header class="tools-header">
+    <div><span class="eyebrow">FUNCTION VISUALIZER</span><h1>رسم نمودار تابع</h1><p>تابع دلخواهت را وارد کن و تغییرات آن را روی صفحه مختصات بررسی کن.</p></div>
+    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← بازگشت به صفحه اصلی</a><button class="icon-button" id="toolsThemeToggle" type="button" aria-label="تغییر پوسته">☾</button></div>
+  </header>
+  <section class="panel graph-panel tools-section" id="function-plotter">
+    <div class="panel-heading"><div><span class="eyebrow">FUNCTION VISUALIZER</span><h2>رسم نمودار تابع</h2></div><span class="panel-icon cyan">⌁</span></div>
+    <div class="tools-graph-controls">
+      <label>تابع برحسب x<input id="fn" dir="ltr" value="sin(x) + x^2/10" autocomplete="off"></label>
+      <button class="btn btn-primary" id="plotBtn">رسم نمودار</button>
+      <label class="tools-graph-range">محدودهٔ محور x <input id="range" type="range" min="2" max="50" value="10"></label>
+    </div>
+    <p id="error" class="tools-result" role="status"></p>
+    <p class="tools-graph-help" dir="ltr">Supported: + − * / ^ · sin cos tan sqrt abs log ln exp floor · pi · e · x</p>
+    <div class="tools-canvas-frame"><canvas id="graph" width="800" height="500"></canvas></div>
+  </section>
+</main>
+<script>
+
+const $ = (id) => document.getElementById(id);
+const savedTheme = localStorage.getItem('mathora-theme');
+if (savedTheme === 'light') document.documentElement.dataset.theme = 'light';
+const themeButton = $('toolsThemeToggle');
+const syncToolsTheme = () => { if (themeButton) themeButton.textContent = document.documentElement.dataset.theme === 'light' ? '☀' : '☾'; };
+syncToolsTheme();
+themeButton?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('mathora-theme', next); } catch (error) {}
+  syncToolsTheme();
+});
+
+// Persian and Arabic digits to English
+const toEnglish = (text) =>
+  text.replace(/[۰-۹٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d) % 10);
+
+
+/* ---------- Function parser (no eval) ---------- */
+function compile(source) {
+  const text = toEnglish(source).toLowerCase().replace(/\s/g, '');
+  const tokens = text.match(/\d*\.?\d+|sqrt|sin|cos|tan|abs|log|ln|exp|floor|pi|e|x|./g) || [];
+  const functions = {
+    sin: Math.sin, cos: Math.cos, tan: Math.tan, sqrt: Math.sqrt, abs: Math.abs,
+    log: Math.log10, ln: Math.log, exp: Math.exp, floor: Math.floor
+  };
+  let i = 0;
+
+  function expression() {
+    let left = term();
+    while (tokens[i] === '+' || tokens[i] === '-') {
+      const op = tokens[i++];
+      const a = left, b = term();
+      left = op === '+' ? (x) => a(x) + b(x) : (x) => a(x) - b(x);
+    }
+    return left;
+  }
+
+  function term() {
+    let left = unary();
+    while (i < tokens.length && !['+', '-', ')'].includes(tokens[i])) {
+      const op = tokens[i] === '*' || tokens[i] === '/' ? tokens[i++] : '*';
+      const a = left, b = unary();
+      left = op === '*' ? (x) => a(x) * b(x) : (x) => a(x) / b(x);
+    }
+    return left;
+  }
+
+  function unary() {
+    if (tokens[i] === '-') {
+      i++;
+      const a = unary();
+      return (x) => -a(x);
+    }
+    const base = primary();
+    if (tokens[i] !== '^') return base;
+    i++;
+    const exponent = unary();
+    return (x) => base(x) ** exponent(x);
+  }
+
+  function primary() {
+    const t = tokens[i++];
+    if (t === 'x') return (x) => x;
+    if (t === 'pi') return () => Math.PI;
+    if (t === 'e') return () => Math.E;
+    if (Object.hasOwn(functions, t)) {
+      const inner = primary();
+      return (x) => functions[t](inner(x));
+    }
+    if (t === '(') {
+      const inner = expression();
+      if (tokens[i++] !== ')') throw new Error();
+      return inner;
+    }
+    const value = Number(t);
+    if (Number.isNaN(value)) throw new Error();
+    return () => value;
+  }
+
+  const result = expression();
+  if (i !== tokens.length) throw new Error();
+  return result;
+}
+
+function plot() {
+  const g = $('graph').getContext('2d');
+  const r = Number($('range').value);
+  const scale = 400 / r;
+  let f;
+
+  try {
+    f = compile($('fn').value);
+    $('error').textContent = '';
+  } catch {
+    $('error').textContent = 'عبارت تابع درست نیست';
+    return;
+  }
+
+  g.clearRect(0, 0, 800, 500);
+  g.strokeStyle = '#ffffff50';
+  g.fillStyle = '#aab3d8';
+  g.beginPath();
+  g.moveTo(0, 250);
+  g.lineTo(800, 250);
+  g.moveTo(400, 0);
+  g.lineTo(400, 500);
+  g.stroke();
+  g.fillText(r, 780, 265);
+  g.fillText(-r, 5, 265);
+
+  g.strokeStyle = '#2dd4bf';
+  g.lineWidth = 3;
+  g.beginPath();
+  let drawing = false;
+  let lastY = 0;
+
+  for (let px = 0; px <= 800; px++) {
+    const py = 250 - f((px - 400) / scale) * scale;
+    const visible = Number.isFinite(py) && Math.abs(py) < 2000;
+
+    if (visible) {
+      // Break the line at jumps (asymptotes, steps)
+      if (drawing && Math.abs(py - lastY) < 400) g.lineTo(px, py);
+      else g.moveTo(px, py);
+      lastY = py;
+    }
+    drawing = visible;
+  }
+  g.stroke();
+  g.lineWidth = 1;
+}
+$('plotBtn').onclick = $('range').oninput = plot;
+plot();
+
+
+</script>
+</body>
+</html>
