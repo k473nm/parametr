@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const number = (id) => Number($(id).value);
+  const toEnglishDigits = (value) => String(value).replace(/[۰-۹٠-٩]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(digit) % 10);
+  const number = (id) => Number(toEnglishDigits($(id).value));
   const fmt = (n, digits = 4) => {
     if (!Number.isFinite(n)) return "تعریف‌نشده";
     const clean = Math.abs(n) < 1e-10 ? 0 : n;
@@ -25,8 +26,8 @@
 
   // Navigation and theme
   const titles = {
-    dashboard: "نمای کلی", calculator: "ماشین‌حساب علمی", "number-theory": "ک.م.م و ب.م.م", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
-    vectors: "کارگاه بردارها", equations: "حل معادله", line: "معادله خط", tiling: "کارگاه کاشی‌کاری"
+    dashboard: "نمای کلی", calculator: "ماشین‌حساب علمی", "number-theory": "ک.م.م و ب.م.م", primes: "دنیای اعداد اول",
+    vectors: "کارگاه بردارها", equations: "حل معادله", line: "معادله خط"
   };
   function navigate(view) {
     if (!titles[view]) return;
@@ -396,7 +397,7 @@
     }
   });
   $("factorize")?.addEventListener("click", () => {
-    const n = Number($("factorInput").value);
+    const n = Number(toEnglishDigits($("factorInput").value.trim()));
     if (!Number.isSafeInteger(n) || n < 1 || n > 1000000000000) return showResult("factorResult", "یک عدد صحیح مثبت تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.", "result-error");
     if (n === 1) return showResult("factorResult", "<div class='result-main'>۱</div><div class='result-sub'>عدد ۱ هیچ عامل اولی ندارد.</div>");
     const factors = factorize(n);
@@ -503,9 +504,11 @@
       $("graphStatus").textContent = "عبارت تابع نیاز به اصلاح دارد.";
     }
   }
-  $("plotFunction").addEventListener("click", drawFunction);
-  $("functionInput").addEventListener("keydown", (e) => { if (e.key === "Enter") drawFunction(); });
-  document.querySelectorAll("[data-function]").forEach((btn) => btn.addEventListener("click", () => { $("functionInput").value = btn.dataset.function; drawFunction(); }));
+  if ($("plotFunction")) {
+    $("plotFunction").addEventListener("click", drawFunction);
+    $("functionInput").addEventListener("keydown", (e) => { if (e.key === "Enter") drawFunction(); });
+    document.querySelectorAll("[data-function]").forEach((btn) => btn.addEventListener("click", () => { $("functionInput").value = btn.dataset.function; drawFunction(); }));
+  }
 
   // Vector plotter
   function drawArrow(ctx, x1, y1, x2, y2, color, label) {
@@ -608,6 +611,7 @@
   });
   ["x1", "y1", "x2", "y2"].forEach((id) => $(id).addEventListener("change", () => { if (window.lastLineData) $("calculateLine").click(); }));
 
+  if ($("tileRows")) {
   // Tiling workbench
   const shapeMeta = {
     triangle: { name: "مثلث متساوی‌الاضلاع", sides: 3, angle: 60 },
@@ -847,15 +851,19 @@
     button.addEventListener("click", () => renderPresetTiling(button.dataset.tilingPreset));
   });
 
+  }
+
   // Initial values, initial results and responsive redraws
-  const extraRow = document.querySelectorAll(".tile-row")[1];
-  extraRow.querySelector(".tile-count").value = 3;
-  document.querySelectorAll(".tile-row").forEach((row) => updateTileRow(row, false));
-  rowIndex(); renderPresetTiling("square");
-  $("checkPrime").click(); $("factorize").click(); $("generatePrimes").click();
+  if ($("tileRows")) {
+    const extraRow = document.querySelectorAll(".tile-row")[1];
+    if (extraRow) extraRow.querySelector(".tile-count").value = 3;
+    document.querySelectorAll(".tile-row").forEach((row) => updateTileRow(row, false));
+    rowIndex(); renderPresetTiling("square");
+  }
+  $("checkPrime").click(); $("factorize")?.click(); $("generatePrimes").click();
   $("solveLinear").click(); $("solveQuadratic").click(); $("calculateLine").click(); drawVectors();
   window.addEventListener("resize", () => {
-    if (window.lastGraphFunction && $("view-graph").classList.contains("active")) drawFunction();
+    if (window.lastGraphFunction && $("view-graph")?.classList.contains("active")) drawFunction();
     if ($("view-vectors").classList.contains("active")) drawVectors();
     if (window.lastLineData && $("view-line").classList.contains("active")) drawLine();
   });
