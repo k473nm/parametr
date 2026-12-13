@@ -395,7 +395,7 @@
       showResult("primeResult", "<div class='result-main'>" + n + " عددی مرکب است</div><div class='result-sub'>" + n + " = " + divisor + " × " + (n / divisor) + "</div>", "result-warning");
     }
   });
-  $("factorize").addEventListener("click", () => {
+  $("factorize")?.addEventListener("click", () => {
     const n = Number($("factorInput").value);
     if (!Number.isSafeInteger(n) || n < 1 || n > 1000000000000) return showResult("factorResult", "یک عدد صحیح مثبت تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.", "result-error");
     if (n === 1) return showResult("factorResult", "<div class='result-main'>۱</div><div class='result-sub'>عدد ۱ هیچ عامل اولی ندارد.</div>");
