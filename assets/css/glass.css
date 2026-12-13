@@ -1,0 +1,91 @@
+/* Liquid Glass theme for Parametr */
+
+:root {
+  --teal: #2dd4bf;
+  --indigo: #818cf8;
+  --pink: #f472b6;
+  --amber: #fbbf24;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-line: rgba(255, 255, 255, 0.18);
+  --glass-shine: rgba(255, 255, 255, 0.26);
+}
+
+/* Soft moving colors behind the glass */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(45, 212, 191, 0.34), transparent 32%),
+    radial-gradient(circle at 82% 25%, rgba(129, 140, 248, 0.36), transparent 32%),
+    radial-gradient(circle at 55% 82%, rgba(244, 114, 182, 0.28), transparent 32%),
+    radial-gradient(circle at 10% 85%, rgba(251, 191, 36, 0.18), transparent 26%);
+  animation: liquid 20s ease-in-out infinite alternate;
+}
+
+@keyframes liquid {
+  to {
+    transform: translate(4%, -4%) scale(1.08);
+  }
+}
+
+/* Glass surfaces */
+.topbar,
+.sidebar,
+.panel,
+.hero-panel,
+.tool-card,
+.info-strip {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-line);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 18px 45px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.panel,
+.hero-panel,
+.tool-card,
+.info-strip {
+  border-radius: 26px;
+}
+
+.tool-card {
+  transition: transform 0.3s ease;
+}
+
+.tool-card:hover {
+  transform: translateY(-6px);
+}
+
+.btn {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--teal), var(--indigo));
+  color: #07111f;
+}
+
+.hero-copy em,
+.page-intro em {
+  background: linear-gradient(90deg, var(--teal), var(--indigo), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+
+  .tool-card {
+    transition: none;
+  }
+}
