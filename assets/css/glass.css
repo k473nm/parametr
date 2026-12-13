@@ -80,6 +80,22 @@ body::before {
   color: transparent;
 }
 
+/* No underline on links that look like cards, menu items or buttons */
+a.tool-card,
+a.tool-card:hover,
+a.tool-card *,
+a.nav-link,
+a.nav-link:hover,
+a.btn,
+a.btn:hover {
+  text-decoration: none;
+}
+
+a.tool-card,
+a.nav-link {
+  color: inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
