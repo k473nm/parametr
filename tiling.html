@@ -114,6 +114,8 @@ a { color: #9ff3e6; }
     <select id='kind'>
       <option value='poly'>چندضلعی منظم</option>
       <option value='rect'>مستطیل</option>
+      <option value='trapezoid'>ذوزنقه</option>
+      <option value='rightTriangle'>مثلث قائم‌الزاویه</option>
       <option value='rhombus'>لوزی</option>
     </select>
     <label id='nField'>تعداد ضلع (۳ تا ۲۴)
@@ -122,7 +124,7 @@ a { color: #9ff3e6; }
     <label>طول ضلع
       <input id='size' type='number' min='10' max='300' value='70'>
     </label>
-    <label id='heightField'>ارتفاع مستطیل
+    <label id='heightField'>ارتفاع شکل
       <input id='height' type='number' min='10' max='300' value='45'>
     </label>
     <label id='skewField'>زاویهٔ لوزی (درجه)
@@ -213,6 +215,15 @@ function vertices(t) {
     const w = s / 2;
     const h = (t.height * t.scale) / 2;
     local = [[-w, -h], [w, -h], [w, h], [-w, h]];
+  } else if (t.kind === 'trapezoid') {
+    const w = s / 2;
+    const h = (t.height * t.scale) / 2;
+    const top = w * 0.58;
+    local = [[-top, -h], [top, -h], [w, h], [-w, h]];
+  } else if (t.kind === 'rightTriangle') {
+    const w = s / 2;
+    const h = (t.height * t.scale) / 2;
+    local = [[-w, -h], [w, -h], [-w, h]];
   } else {
     const half = (t.skew * Math.PI) / 360;
     const p = s * Math.cos(half);
@@ -303,7 +314,7 @@ function refresh() {
 function updateKindFields() {
   const k = $('kind').value;
   $('nField').style.display = k === 'poly' ? '' : 'none';
-  $('heightField').style.display = k === 'rect' ? '' : 'none';
+  $('heightField').style.display = ['rect', 'trapezoid', 'rightTriangle'].includes(k) ? '' : 'none';
   $('skewField').style.display = k === 'rhombus' ? '' : 'none';
 }
 
