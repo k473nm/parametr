@@ -1,4 +1,4 @@
-const CACHE_NAME = "parametr-shell-v29";
+const CACHE_NAME = "parametr-shell-v30";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const APP_SHELL = [
   "./tiling.html",
   "./assets/css/style.css?v=10",
   "./assets/css/glass.css?v=2",
-  "./assets/css/experience.css?v=1",
+  "./assets/css/experience.css?v=2",
   "./assets/js/app.js?v=12",
   "./manifest.webmanifest",
   "./assets/icon.svg?v=2"

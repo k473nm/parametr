@@ -619,3 +619,50 @@ textarea:focus {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Accessibility, touch and compact-screen refinement */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.tool-card:focus-visible {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(77, 228, 244, .16), 0 16px 38px rgba(0, 0, 0, .16);
+  transform: translateY(-2px);
+}
+.nav-link:focus-visible, .icon-button:focus-visible, .btn:focus-visible { outline-offset: 4px; }
+.sidebar.open {
+  box-shadow: 0 0 0 100vmax rgba(3, 8, 18, .58), 18px 0 55px rgba(0, 0, 0, .2);
+}
+:root[data-theme="light"] .sidebar.open {
+  box-shadow: 0 0 0 100vmax rgba(20, 35, 60, .28), 18px 0 55px rgba(50, 75, 120, .12);
+}
+.tool-card, .panel, .tools-section, .tools-canvas-frame, .tools-board-frame { min-width: 0; }
+.tool-card p, .panel p, .tools-header p, .tools-note, .tools-graph-help { overflow-wrap: anywhere; }
+@media (hover: none) {
+  .tool-card:hover, .btn:hover, .icon-button:hover, .tiling-page button:hover { transform: none; filter: none; }
+}
+@media (max-width: 850px) {
+  .sidebar.open { z-index: 30; }
+  .topbar { position: sticky; }
+  .breadcrumb { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .top-actions { gap: 9px; flex: 0 0 auto; }
+  .tools-content { padding: 24px 16px 36px; }
+  .tools-form-row, .tools-tiling-controls { align-items: stretch; }
+  .tools-form-row label, .tools-tiling-controls label { flex: 1 1 145px; min-width: 0; }
+  .tools-form-row input, .tools-form-row select, .tools-tiling-controls input, .tools-tiling-controls select { width: 100%; min-width: 0; }
+  .tools-form-row button, .tools-tiling-controls button { flex: 1 1 120px; }
+}
+@media (max-width: 520px) {
+  .tools-graph-controls { grid-template-columns: minmax(0, 1fr); }
+  .tools-graph-range { grid-column: auto; flex-wrap: wrap; }
+  .tools-graph-range input { min-width: 100%; }
+  .tools-header-actions { width: 100%; }
+  .tools-header-actions .btn { flex: 1 1 auto; }
+  .calculator-keypad button { min-width: 0; }
+  .quick-input-row { flex-wrap: wrap; }
+  .quick-input-row input, .quick-input-row .btn { width: 100%; }
+  .tiling-page canvas { max-width: 100%; height: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-core { animation: none; } }
