@@ -82,7 +82,7 @@ button {
   border: 0;
 }
 button.ghost {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   color: var(--tx);
   border: 1px solid var(--line);
   font-weight: 500;
@@ -103,6 +103,7 @@ canvas {
 a { color: #9ff3e6; }
 </style>
 <link rel="stylesheet" href="assets/css/experience.css?v=2">
+<link rel="stylesheet" href="assets/css/studio.css?v=1">
 </head>
 <body class="tiling-page">
 <main>
@@ -260,12 +261,43 @@ function findTile(x, y) {
 
 /* ---------- Drawing ---------- */
 function drawGrid() {
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
   ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(160, 190, 235, 0.055)';
   ctx.beginPath();
-  for (let x = 0; x <= W; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-  for (let y = 0; y <= H; y += 20) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  for (let x = 0; x <= W; x += 20) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y <= H; y += 20) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
   ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(160, 190, 235, 0.1)';
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 100) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 0; y <= H; y += 100) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+  ctx.stroke();
+}
+
+function drawEmptyState() {
+  ctx.save();
+  ctx.translate(W / 2, H / 2 - 52);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    const px = Math.cos(a) * 34;
+    const py = Math.sin(a) * 34;
+    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)';
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(196, 210, 236, 0.85)';
+  ctx.font = '600 15px Vazirmatn, Tahoma, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('یک شکل بسازید و روی صفحه بکشید', W / 2, H / 2 + 14);
+  ctx.textBaseline = 'alphabetic';
 }
 
 function draw() {
@@ -273,10 +305,7 @@ function draw() {
   if ($('grid').checked) drawGrid();
 
   if (!tiles.length) {
-    ctx.fillStyle = '#a5aed0';
-    ctx.font = '16px Tahoma';
-    ctx.textAlign = 'center';
-    ctx.fillText('یک شکل بسازید و روی صفحه بکشید', W / 2, H / 2);
+    drawEmptyState();
     return;
   }
 
@@ -286,14 +315,57 @@ function draw() {
     poly.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
 
+    /* Soft drop shadow under the tile */
+    ctx.save();
     ctx.globalAlpha = t.alpha;
     ctx.fillStyle = t.color;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
     ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.restore();
 
-    ctx.lineWidth = i === selIndex ? 3 : 1.2;
-    ctx.strokeStyle = i === selIndex ? '#ffffff' : 'rgba(255, 255, 255, 0.55)';
+    /* Glossy vertical sheen: light on top, shade at the bottom */
+    let top = Infinity;
+    let bottom = -Infinity;
+    poly.forEach(([, y]) => {
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    });
+    const sheen = ctx.createLinearGradient(0, top, 0, bottom);
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+    sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.05)');
+    sheen.addColorStop(1, 'rgba(0, 0, 0, 0.14)');
+    ctx.save();
+    ctx.globalAlpha = t.alpha;
+    ctx.fillStyle = sheen;
+    ctx.fill();
+    ctx.restore();
+
+    /* Outline; the selected tile glows and shows its vertices */
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = i === selIndex ? 2.5 : 1.2;
+    ctx.strokeStyle = i === selIndex ? '#ffffff' : 'rgba(255, 255, 255, 0.5)';
+    if (i === selIndex) {
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+      ctx.shadowBlur = 10;
+    }
     ctx.stroke();
+    ctx.restore();
+
+    if (i === selIndex) {
+      ctx.save();
+      poly.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 5;
+        ctx.fill();
+      });
+      ctx.restore();
+    }
   });
 }
 
