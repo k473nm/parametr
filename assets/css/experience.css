@@ -891,8 +891,12 @@ body:not(.tiling-page) {
   background: radial-gradient(circle, rgba(108, 140, 255, .26), transparent 65%);
 }
 
+.hero-copy {
+  max-width: 620px;
+}
+
 .hero-copy h1 {
-  font-size: clamp(31px, 4.1vw, 54px);
+  font-size: clamp(30px, 3.4vw, 44px);
   line-height: 1.36;
   letter-spacing: -.02em;
   margin: 18px 0 14px;
@@ -1202,8 +1206,9 @@ body:not(.tiling-page) {
 }
 
 .quick-keys button {
-  min-width: 42px;
+  min-width: 36px;
   min-height: 34px;
+  padding: 0 8px;
   border-radius: 10px;
   font-family: var(--polish-mono);
   transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
@@ -1221,7 +1226,6 @@ body:not(.tiling-page) {
   border-radius: 12px;
   padding: 12px 14px;
   background: rgba(7, 14, 27, .55);
-  font-family: var(--polish-mono);
   font-size: 13.5px;
 }
 
@@ -1323,10 +1327,7 @@ textarea:focus {
   border-radius: 18px;
 }
 
-.quick-result,
-.calculator-answer,
-.line-equation-display,
-.tools-result {
+.line-equation-display {
   font-family: var(--polish-mono);
 }
 
