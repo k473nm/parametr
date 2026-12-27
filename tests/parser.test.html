@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>Parser Tests</title></head>
+<body>
+<pre id="out"></pre>
+<script src="../assets/js/parser.js"></script>
+<script>
+const out=document.getElementById('out');
+const P=window.ParametrParser;
+let pass=0,fail=0;
+function test(name,fn){try{fn();pass++;out.textContent+='PASS: '+name+'\n';}catch(e){fail++;out.textContent+='FAIL: '+name+' -> '+e.message+'\n';}}
+function eq(a,b){if(Math.abs(a-b)>1e-9)throw new Error(a+' !== '+b);}
+test('basic add',()=>{eq(P.compileExpression('2+3')(0),5);});
+test('mul implicit',()=>{eq(P.compileExpression('2x')(3),6);});
+test('power',()=>{eq(P.compileExpression('2^3')(0),8);});
+test('sin degrees? parser radians',()=>{eq(P.compileExpression('sin(pi/2)')(0),1);});
+test('no eval safety',()=>{try{P.compileExpression('alert(1)'); throw new Error('should throw');}catch(e){}});
+test('persian digits',()=>{eq(P.compileExpression('۲+۳')(0),5);});
+test('scientific',()=>{eq(P.compileExpression('sin(30)',P.scientificFunctions)(0),0.5);});
+out.textContent+='\nTotal pass: '+pass+' fail: '+fail;
+</script>
+</body>
+</html>

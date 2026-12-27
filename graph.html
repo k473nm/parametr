@@ -15,193 +15,98 @@
     .tools-header p { margin:7px 0 0; color:var(--muted); line-height:1.9; }
     .tools-header-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
     .tools-section { margin:0 0 18px; padding:clamp(16px,2.5vw,24px); }
-    .tools-section h2 { margin:0 0 14px; font-size:19px; }
-    .tools-form-row,.tools-tiling-controls { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
-    .tools-form-row label,.tools-tiling-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
-    .tools-form-row input:not([type=color]),.tools-form-row select,.tools-tiling-controls input,.tools-tiling-controls select { min-width:130px; }
-    .tools-form-row button,.tools-tiling-controls button { min-height:40px; }
-    .tools-result { min-height:26px; margin:12px 0 0; color:var(--cyan); overflow-wrap:anywhere; }
-    .tools-graph-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; margin-bottom:14px; }
+    .tools-graph-controls { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; margin-bottom:14px; }
     .tools-graph-controls label { display:grid; gap:6px; color:var(--muted); font-size:11px; }
     .tools-graph-controls input { width:100%; min-width:0; }
-    .tools-graph-range { grid-column:1/-1; display:flex!important; align-items:center; gap:12px!important; }
-    .tools-graph-range input { flex:1; }
-    .tools-graph-help,.tools-note { color:var(--muted); font-size:11px; line-height:1.9; overflow-wrap:anywhere; }
     .tools-canvas-frame { width:100%; height:clamp(260px,48vw,430px); overflow:hidden; border:1px solid var(--line); border-radius:15px; background:var(--surface-2); }
     #graph { display:block; width:100%; height:100%; background:transparent; }
-    .tools-tiling-controls { margin-bottom:14px; }
-    .tools-tiling-controls input[type=color] { min-width:48px; width:52px; padding:4px; }
-    .tools-board-frame { width:100%; overflow:hidden; border:1px solid var(--line); border-radius:15px; background-color:var(--surface-2); background-image:linear-gradient(rgba(120,150,190,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,190,.06) 1px,transparent 1px); background-size:22px 22px; }
-    #board { display:block; width:100%; height:auto; aspect-ratio:4/3; touch-action:none; background:transparent; }
-    @media(max-width:620px) {
-      .tools-content { padding:20px 13px 36px; }
-      .tools-header { align-items:flex-start; flex-direction:column; }
-      .tools-graph-controls { grid-template-columns:1fr; }
-      .tools-graph-range { grid-column:auto; }
-      .tools-form-row input:not([type=color]),.tools-form-row select { flex:1; min-width:0; }
-      .tools-tiling-controls>* { flex:1 1 42%; }
-      .tools-tiling-controls button { flex:1 1 28%; }
-    }
-
+    @media(max-width:620px){ .tools-graph-controls{grid-template-columns:1fr;} }
   </style>
   <link rel="stylesheet" href="assets/css/experience.css?v=2">
 </head>
 <body>
 <main class="content tools-content">
   <header class="tools-header">
-    <div><span class="eyebrow">FUNCTION VISUALIZER</span><h1>رسم نمودار تابع</h1><p>تابع دلخواهت را وارد کن و تغییرات آن را روی صفحه مختصات بررسی کن.</p></div>
-    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← بازگشت به صفحه اصلی</a><button class="icon-button" id="toolsThemeToggle" type="button" aria-label="تغییر پوسته">☾</button></div>
+    <div><span class="eyebrow">FUNCTION VISUALIZER</span><h1>رسم نمودار تابع</h1><p>چند تابع را هم‌زمان رسم کن؛ بازه و بزرگ‌نمایی قابل تنظیم است.</p></div>
+    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← صفحه اصلی</a><button class="icon-button" id="toolsThemeToggle" type="button" aria-label="تغییر پوسته">☾</button></div>
   </header>
-  <section class="panel graph-panel tools-section" id="function-plotter">
-    <div class="panel-heading"><div><span class="eyebrow">FUNCTION VISUALIZER</span><h2>رسم نمودار تابع</h2></div><span class="panel-icon cyan">⌁</span></div>
+  <section class="panel tools-section">
     <div class="tools-graph-controls">
-      <label>تابع برحسب x<input id="fn" dir="ltr" value="sin(x) + x^2/10" autocomplete="off"></label>
-      <button class="btn btn-primary" id="plotBtn">رسم نمودار</button>
-      <label class="tools-graph-range">محدودهٔ محور x <input id="range" type="range" min="2" max="50" value="10"></label>
+      <label>توابع (با ; جدا کن)<input id="fns" dir="ltr" value="sin(x); cos(x); x^2/10"></label>
+      <button class="btn btn-primary" id="plotBtn">رسم</button>
+    </div>
+    <div class="tools-graph-controls">
+      <label>xMin<input id="xmin" type="number" step="any" value="-10"></label>
+      <label>xMax<input id="xmax" type="number" step="any" value="10"></label>
+      <label>yMin (auto اگر خالی)<input id="ymin" type="text" dir="ltr" placeholder="auto"></label>
+      <label>yMax (auto اگر خالی)<input id="ymax" type="text" dir="ltr" placeholder="auto"></label>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" id="zoomIn">بزرگ‌نمایی +</button>
+      <button class="btn btn-ghost" id="zoomOut">کوچک‌نمایی −</button>
+      <button class="btn btn-ghost" id="resetView">بازنشانی</button>
     </div>
     <p id="error" class="tools-result" role="status"></p>
-    <p class="tools-graph-help" dir="ltr">Supported: + − * / ^ · sin cos tan sqrt abs log ln exp floor · pi · e · x</p>
     <div class="tools-canvas-frame"><canvas id="graph" width="800" height="500"></canvas></div>
   </section>
 </main>
+<script src="assets/js/parser.js?v=1"></script>
 <script>
-
-const $ = (id) => document.getElementById(id);
-const savedTheme = localStorage.getItem('mathora-theme');
-if (savedTheme === 'light') document.documentElement.dataset.theme = 'light';
-const themeButton = $('toolsThemeToggle');
-const syncToolsTheme = () => { if (themeButton) themeButton.textContent = document.documentElement.dataset.theme === 'light' ? '☀' : '☾'; };
-syncToolsTheme();
-themeButton?.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('mathora-theme', next); } catch (error) {}
-  syncToolsTheme();
-});
-
-// Persian and Arabic digits to English
-const toEnglish = (text) =>
-  text.replace(/[۰-۹٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d) % 10);
-
-
-/* ---------- Function parser (no eval) ---------- */
-function compile(source) {
-  const text = toEnglish(source).toLowerCase().replace(/\s/g, '');
-  const tokens = text.match(/\d*\.?\d+|sqrt|sin|cos|tan|abs|log|ln|exp|floor|pi|e|x|./g) || [];
-  const functions = {
-    sin: Math.sin, cos: Math.cos, tan: Math.tan, sqrt: Math.sqrt, abs: Math.abs,
-    log: Math.log10, ln: Math.log, exp: Math.exp, floor: Math.floor
-  };
-  let i = 0;
-
-  function expression() {
-    let left = term();
-    while (tokens[i] === '+' || tokens[i] === '-') {
-      const op = tokens[i++];
-      const a = left, b = term();
-      left = op === '+' ? (x) => a(x) + b(x) : (x) => a(x) - b(x);
-    }
-    return left;
+const $=(id)=>document.getElementById(id);
+const savedTheme=localStorage.getItem('mathora-theme'); if(savedTheme==='light')document.documentElement.dataset.theme='light';
+const tb=$('toolsThemeToggle'); const sync=()=>{if(tb)tb.textContent=document.documentElement.dataset.theme==='light'?'☀':'☾';}; sync(); tb?.addEventListener('click',()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('mathora-theme',document.documentElement.dataset.theme);}catch(e){}sync();});
+const colors=['#4edce9','#a988ff','#ffbd72','#ff8fc1','#8fff9c'];
+function plot(){
+  const ctx=$('graph').getContext('2d'); const W=800,H=500;
+  ctx.clearRect(0,0,W,H);
+  let xmin=+$('xmin').value,xmax=+$('xmax').value;
+  if(!(xmin<xmax)){ $('error').textContent='بازهٔ x نامعتبر.'; return; }
+  const yminRaw=$('ymin').value.trim(), ymaxRaw=$('ymax').value.trim();
+  const fns=$('fns').value.split(';').map(s=>s.trim()).filter(Boolean);
+  const compiled=[]; 
+  for(const fn of fns){ try{ compiled.push({expr:fn, f:window.ParametrParser.compileExpression(fn)}); }catch(e){ $('error').textContent='خطا در '+fn+': '+e.message; return; } }
+  // determine y range
+  let ymin= yminRaw? +yminRaw : Infinity, ymax= ymaxRaw? +ymaxRaw : -Infinity;
+  const samples=800;
+  const xs=[]; for(let i=0;i<=samples;i++) xs.push(xmin+(xmax-xmin)*i/samples);
+  const allY=[];
+  for(const c of compiled){ const ys=xs.map(x=>{const y=c.f(x); return (Number.isFinite(y)&&Math.abs(y)<1e6)?y:NaN;}); c.ys=ys; ys.forEach(y=>{if(Number.isFinite(y)){allY.push(y);}}); }
+  if(!yminRaw||!ymaxRaw){
+    const finite=allY.slice().sort((a,b)=>a-b);
+    if(!finite.length){ $('error').textContent='مقدار قابل رسم پیدا نشد.'; return; }
+    const lo=finite[Math.floor((finite.length-1)*.02)], hi=finite[Math.floor((finite.length-1)*.98)];
+    if(!yminRaw){ ymin=lo; } if(!ymaxRaw){ ymax=hi; }
+    if(Math.abs(ymax-ymin)<1e-8){ymin-=1;ymax+=1;} const pad=(ymax-ymin)*.1; ymin-=pad; ymax+=pad;
   }
-
-  function term() {
-    let left = unary();
-    while (i < tokens.length && !['+', '-', ')'].includes(tokens[i])) {
-      const op = tokens[i] === '*' || tokens[i] === '/' ? tokens[i++] : '*';
-      const a = left, b = unary();
-      left = op === '*' ? (x) => a(x) * b(x) : (x) => a(x) / b(x);
-    }
-    return left;
-  }
-
-  function unary() {
-    if (tokens[i] === '-') {
-      i++;
-      const a = unary();
-      return (x) => -a(x);
-    }
-    const base = primary();
-    if (tokens[i] !== '^') return base;
-    i++;
-    const exponent = unary();
-    return (x) => base(x) ** exponent(x);
-  }
-
-  function primary() {
-    const t = tokens[i++];
-    if (t === 'x') return (x) => x;
-    if (t === 'pi') return () => Math.PI;
-    if (t === 'e') return () => Math.E;
-    if (Object.hasOwn(functions, t)) {
-      const inner = primary();
-      return (x) => functions[t](inner(x));
-    }
-    if (t === '(') {
-      const inner = expression();
-      if (tokens[i++] !== ')') throw new Error();
-      return inner;
-    }
-    const value = Number(t);
-    if (Number.isNaN(value)) throw new Error();
-    return () => value;
-  }
-
-  const result = expression();
-  if (i !== tokens.length) throw new Error();
-  return result;
+  // draw axes
+  const left=40,right=10,top=10,bottom=20;
+  const px=(x)=>left+(x-xmin)/(xmax-xmin)*(W-left-right);
+  const py=(y)=>top+(ymax-y)/(ymax-ymin)*(H-top-bottom);
+  ctx.strokeStyle='rgba(146,174,214,.2)'; ctx.lineWidth=1;
+  ctx.fillStyle='#98aac4'; ctx.font='10px Tahoma';
+  for(let x=Math.ceil(xmin);x<=xmax;x++){ctx.beginPath();ctx.moveTo(px(x),top);ctx.lineTo(px(x),H-bottom);ctx.stroke(); if(x!==0)ctx.fillText(x,px(x)-6,H-4);}
+  for(let y=Math.ceil(ymin);y<=ymax;y++){ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(W-right,py(y));ctx.stroke(); if(y!==0)ctx.fillText(y,4,py(y)+3);}
+  ctx.strokeStyle='#8fa4c2'; ctx.lineWidth=1.4;
+  if(ymin<=0&&ymax>=0){ctx.beginPath();ctx.moveTo(left,py(0));ctx.lineTo(W-right,py(0));ctx.stroke();}
+  if(xmin<=0&&xmax>=0){ctx.beginPath();ctx.moveTo(px(0),top);ctx.lineTo(px(0),H-bottom);ctx.stroke();}
+  compiled.forEach((c,ci)=>{
+    ctx.strokeStyle=colors[ci%colors.length]; ctx.lineWidth=2.2;
+    ctx.beginPath(); let active=false,prevY=null;
+    c.ys.forEach((y,i)=>{
+      if(!Number.isFinite(y)||y<ymin-(ymax-ymin)||y>ymax+(ymax-ymin)){active=false;prevY=null;return;}
+      const x=xs[i],X=px(x),Y=py(y);
+      if(!active|| (prevY!==null && Math.abs(Y-prevY)> (H-top-bottom)*.4)) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
+      active=true;prevY=Y;
+    });
+    ctx.stroke();
+  });
+  $('error').textContent=compiled.map((c,i)=>c.expr).join('  ·  ');
 }
-
-function plot() {
-  const g = $('graph').getContext('2d');
-  const r = Number($('range').value);
-  const scale = 400 / r;
-  let f;
-
-  try {
-    f = compile($('fn').value);
-    $('error').textContent = '';
-  } catch {
-    $('error').textContent = 'عبارت تابع درست نیست';
-    return;
-  }
-
-  g.clearRect(0, 0, 800, 500);
-  g.strokeStyle = '#ffffff50';
-  g.fillStyle = '#aab3d8';
-  g.beginPath();
-  g.moveTo(0, 250);
-  g.lineTo(800, 250);
-  g.moveTo(400, 0);
-  g.lineTo(400, 500);
-  g.stroke();
-  g.fillText(r, 780, 265);
-  g.fillText(-r, 5, 265);
-
-  g.strokeStyle = '#2dd4bf';
-  g.lineWidth = 3;
-  g.beginPath();
-  let drawing = false;
-  let lastY = 0;
-
-  for (let px = 0; px <= 800; px++) {
-    const py = 250 - f((px - 400) / scale) * scale;
-    const visible = Number.isFinite(py) && Math.abs(py) < 2000;
-
-    if (visible) {
-      // Break the line at jumps (asymptotes, steps)
-      if (drawing && Math.abs(py - lastY) < 400) g.lineTo(px, py);
-      else g.moveTo(px, py);
-      lastY = py;
-    }
-    drawing = visible;
-  }
-  g.stroke();
-  g.lineWidth = 1;
-}
-$('plotBtn').onclick = $('range').oninput = plot;
+$('plotBtn').onclick=plot;
+$('zoomIn').onclick=()=>{const c=(+$('xmin').value+ +$('xmax').value)/2;const h=(+$('xmax').value- +$('xmin').value)/2*.5;$('xmin').value=c-h;$('xmax').value=c+h;plot();};
+$('zoomOut').onclick=()=>{const c=(+$('xmin').value+ +$('xmax').value)/2;const h=(+$('xmax').value- +$('xmin').value)/2*2;$('xmin').value=c-h;$('xmax').value=c+h;plot();};
+$('resetView').onclick=()=>{$('xmin').value=-10;$('xmax').value=10;$('ymin').value='';$('ymax').value='';plot();};
 plot();
-
-
 </script>
 </body>
 </html>

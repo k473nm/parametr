@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حساب دیفرانسیل | پارامتر</title>
+  <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/glass.css">
+  <link rel="stylesheet" href="assets/css/experience.css?v=2">
+</head>
+<body>
+<main class="content tools-content">
+  <header class="tools-header">
+    <div><span class="eyebrow">CALCULUS</span><h1>حساب دیفرانسیل و انتگرال</h1><p>مشتق و انتگرال عددی تابع f(x).</p></div>
+    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← صفحه اصلی</a></div>
+  </header>
+  <section class="panel tools-section">
+    <div class="tools-form-row">
+      <label>تابع f(x)<input id="fn" dir="ltr" value="sin(x) + x^2"></label>
+      <label>نقطهٔ x<input id="x" type="number" step="any" value="1"></label>
+      <label>a (انتگرال)<input id="a" type="number" step="any" value="0"></label>
+      <label>b (انتگرال)<input id="b" type="number" step="any" value="2"></label>
+      <button class="btn btn-primary" id="calc">محاسبه</button>
+    </div>
+    <p class="tools-result" id="result" aria-live="polite"></p>
+  </section>
+</main>
+<script src="assets/js/parser.js?v=1"></script>
+<script>
+const $=(id)=>document.getElementById(id);
+$('calc').onclick=()=>{
+  const fnStr=$('fn').value; let f;
+  try{ f=window.ParametrParser.compileExpression(fnStr); }catch(e){ $('result').textContent=e.message; return; }
+  const x=+$('x').value,a=+$('a').value,b=+$('b').value;
+  const h=1e-5; const deriv=(f(x+h)-f(x-h))/(2*h);
+  // Simpson integral
+  const N=1000; const dx=(b-a)/N; let s=f(a)+f(b);
+  for(let i=1;i<N;i++){const xi=a+i*dx;s+= (i%2?4:2)*f(xi);}
+  const integral=s*dx/3;
+  $('result').innerHTML='f('+x+') = '+f(x).toFixed(6)+'<br>مشتق f\'('+x+') ≈ '+deriv.toFixed(6)+'<br>∫ from '+a+' to '+b+' f(x) dx ≈ '+integral.toFixed(6);
+};
+$('calc').click();
+</script>
+</body>
+</html>

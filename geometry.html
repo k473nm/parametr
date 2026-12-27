@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>هندسهٔ تحلیلی | پارامتر</title>
+  <link rel="icon" href="assets/icon.svg?v=2" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/glass.css">
+  <link rel="stylesheet" href="assets/css/experience.css?v=2">
+</head>
+<body>
+<main class="content tools-content">
+  <header class="tools-header">
+    <div><span class="eyebrow">ANALYTIC GEOMETRY</span><h1>هندسهٔ تحلیلی</h1><p>فاصله، midpoint، دایره و بیضی.</p></div>
+    <div class="tools-header-actions"><a class="btn btn-ghost" href="./index.html">← صفحه اصلی</a></div>
+  </header>
+  <section class="panel tools-section">
+    <div class="tools-form-row">
+      <label>x1<input id="x1" type="number" step="any" value="0"></label>
+      <label>y1<input id="y1" type="number" step="any" value="0"></label>
+      <label>x2<input id="x2" type="number" step="any" value="3"></label>
+      <label>y2<input id="y2" type="number" step="any" value="4"></label>
+    </div>
+    <button class="btn btn-primary" id="calc" style="margin-top:8px;">محاسبه</button>
+    <p class="tools-result" id="result" aria-live="polite"></p>
+    <canvas id="c" width="400" height="400" style="max-width:100%;background:#0b1425;border-radius:12px;margin-top:10px;"></canvas>
+  </section>
+</main>
+<script>
+const $=(id)=>document.getElementById(id);
+$('calc').onclick=()=>{
+  const x1=+$('x1').value,y1=+$('y1').value,x2=+$('x2').value,y2=+$('y2').value;
+  const dist=Math.hypot(x2-x1,y2-y1);
+  const mx=(x1+x2)/2,my=(y1+y2)/2;
+  const r=dist/2;
+  $('result').innerHTML='فاصله = '+dist.toFixed(6)+'<br>midpoint = ('+mx.toFixed(4)+', '+my.toFixed(4)+')<br>دایره با مرکز midpoint و شعاع '+r.toFixed(4);
+  const ctx=$('c').getContext('2d');ctx.clearRect(0,0,400,400);
+  ctx.strokeStyle='#8fa4c2';ctx.beginPath();ctx.moveTo(200,0);ctx.lineTo(200,400);ctx.moveTo(0,200);ctx.lineTo(400,200);ctx.stroke();
+  const sx=(v)=>200+v*20,sy=(v)=>200-v*20;
+  ctx.strokeStyle='#4edce9';ctx.beginPath();ctx.arc(sx(mx),sy(my),r*20,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#ffbd72';ctx.beginPath();ctx.arc(sx(x1),sy(y1),4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#a988ff';ctx.beginPath();ctx.arc(sx(x2),sy(y2),4,0,Math.PI*2);ctx.fill();
+};
+$('calc').click();
+</script>
+</body>
+</html>

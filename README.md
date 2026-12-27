@@ -43,4 +43,4 @@ Open index.html in a local static web server. The service worker requires HTTPS 
 
 ## Project status
 
-Version **0.1.0** — initial functional prototype. Future work can add interactive explanations, more equation types, richer geometric construction, vector operations and additional number-theory explorations.
+Version **0.2.0** — expanded tool set and improvements. Future work can add interactive explanations, more equation types, richer geometric construction, vector operations and additional number-theory explorations.
