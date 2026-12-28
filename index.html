@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/css/style.css?v=10">
   <link rel="stylesheet" href="assets/css/glass.css?v=2">
   <link rel="stylesheet" href="assets/css/experience.css?v=2">
+  <link rel="stylesheet" href="assets/css/calculator.css?v=2">
 </head>
 <body>
   <div class="app-shell">
@@ -86,20 +87,57 @@
         </section>
 
         <section class="view" id="view-calculator">
-          <div class="page-intro"><span class="eyebrow">SCIENTIFIC CALCULATOR · 01</span><h1>ماشین‌حساب <em>علمی</em></h1><p>عبارت‌های چندمرحله‌ای را با پرانتز، توان، ریشه، لگاریتم و توابع مثلثاتی محاسبه کن.</p></div>
-          <div class="panel scientific-calculator">
-            <div class="calculator-display"><label for="scientificInput">عبارت ریاضی <span>زاویه‌ها: درجه</span></label><input id="scientificInput" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="مثلاً sqrt(144) + 2^3"><div class="calculator-answer" id="scientificResult" aria-live="polite">پاسخ محاسبه اینجا نمایش داده می‌شود.</div></div>
-            <div class="calculator-keypad" id="calculatorKeys">
-              <button data-key="sin(">sin</button><button data-key="cos(">cos</button><button data-key="tan(">tan</button><button data-key="sqrt(">√</button><button data-key="^">xʸ</button>
-              <button data-key="asin(">sin⁻¹</button><button data-key="acos(">cos⁻¹</button><button data-key="atan(">tan⁻¹</button><button data-key="log(">log</button><button data-key="ln(">ln</button>
-              <button data-key="(">(</button><button data-key=")">)</button><button data-key="pi">π</button><button data-key="e">e</button><button data-action="sign">±</button>
-              <button data-key="7">۷</button><button data-key="8">۸</button><button data-key="9">۹</button><button data-key="/">÷</button><button data-key="^2">x²</button>
-              <button data-key="4">۴</button><button data-key="5">۵</button><button data-key="6">۶</button><button data-key="*">×</button><button data-key="sqrt(">√x</button>
-              <button data-key="1">۱</button><button data-key="2">۲</button><button data-key="3">۳</button><button data-key="-">−</button><button data-key="abs(">abs</button>
-              <button data-key="0">۰</button><button data-key=".">.</button><button data-key=",">,</button><button data-key="+">+</button><button data-action="backspace">⌫</button>
+          <div class="page-intro"><span class="eyebrow">SCIENTIFIC CALCULATOR · 01</span><h1>ماشین‌حساب <em>علمی</em></h1><p>یک ماشین‌حساب مهندسی مینیمال با نمایشگر دوخطی، توابع مثلثاتی، توان، ریشه و لگاریتم.</p></div>
+          <div class="calc-stage">
+            <div class="calc-device" role="group" aria-label="ماشین‌حساب علمی">
+              <div class="calc-head"><span class="calc-brand">Parametr</span><span class="calc-model">PX-5800</span></div>
+              <div class="calc-sub">SUPER-FX · <span id="calcModeLabel">DEG</span></div>
+              <div class="calc-screen">
+                <div class="calc-screen-bar"><span class="calc-indicator" id="calcModeIndicator">DEG</span></div>
+                <input id="scientificInput" class="calc-expression" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sin(30)+√(16)" aria-label="عبارت ریاضی">
+                <div class="calc-result" id="scientificResult" aria-live="polite"></div>
+              </div>
+              <div class="calc-keys" id="calculatorKeys">
+                <div class="calc-controls">
+                  <button type="button" class="calc-key calc-key-mode" data-action="mode" aria-label="تغییر حالت زاویه">MODE</button>
+                  <button type="button" class="calc-key calc-key-clear" data-action="backspace" aria-label="پاک کردن آخرین نویسه">DEL</button>
+                  <button type="button" class="calc-key calc-key-clear" data-action="clear" aria-label="پاک کردن همه">AC</button>
+                </div>
+                <div class="calc-pad">
+                  <button type="button" class="calc-key calc-key-fn" data-key="sin(">sin</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="cos(">cos</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="tan(">tan</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="log(">log</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="ln(">ln</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="√(">√</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="^2">x²</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="^">xʸ</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="(">(</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key=")">)</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="7">7</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="8">8</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="9">9</button>
+                  <button type="button" class="calc-key calc-key-op" data-key="/">÷</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="π">π</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="4">4</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="5">5</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="6">6</button>
+                  <button type="button" class="calc-key calc-key-op" data-key="*">×</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="e">e</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="1">1</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="2">2</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="3">3</button>
+                  <button type="button" class="calc-key calc-key-op" data-key="-">−</button>
+                  <button type="button" class="calc-key calc-key-fn" data-key="ans">Ans</button>
+                  <button type="button" class="calc-key calc-key-num" data-key="0">0</button>
+                  <button type="button" class="calc-key calc-key-num" data-key=".">.</button>
+                  <button type="button" class="calc-key calc-key-fn" data-action="sign">(−)</button>
+                  <button type="button" class="calc-key calc-key-op" data-key="+">+</button>
+                  <button type="button" class="calc-key calc-key-exe" data-action="evaluate">EXE</button>
+                </div>
+              </div>
             </div>
-            <div class="calculator-actions"><button class="btn btn-ghost" id="calculatorClear">پاک کردن</button><button class="btn btn-primary" id="calculatorEvaluate">محاسبه کن =</button></div>
-            <p class="muted tiny">با صفحه‌کلید رایانه هم می‌توانی عبارت وارد کنی؛ Enter محاسبه می‌کند و کلید ± علامت عدد را تغییر می‌دهد. توابع مثلثاتی با درجه محاسبه می‌شوند.</p>
+            <p class="calc-hint">با صفحه‌کلید رایانه هم می‌توانی تایپ کنی. Enter محاسبه می‌کند و Esc پاک می‌کند. کلید MODE زاویه را بین درجه (DEG) و رادیان (RAD) عوض می‌کند.</p>
           </div>
         </section>
         <section class="view" id="view-number-theory">
@@ -148,6 +186,6 @@
   <button class="update-check-button" id="checkUpdate" type="button">↻ بررسی به‌روزرسانی</button>
   <div class="update-banner hidden" id="updateBanner" role="status"><span><strong>نسخه جدید Parametr آماده است.</strong><small>برای دریافت امکانات و اصلاحات تازه، برنامه را به‌روزرسانی کن.</small></span><button id="applyUpdate" type="button">به‌روزرسانی</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/js/app.js?v=12" defer></script>
+  <script src="assets/js/app.js?v=13" defer></script>
 </body>
 </html>

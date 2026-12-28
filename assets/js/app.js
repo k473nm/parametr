@@ -128,9 +128,9 @@
     acos: Math.acos, atan: Math.atan, floor: Math.floor,
     ceil: Math.ceil, round: Math.round
   };
-  function compileExpression(source, functionSet = functions) {
+  function compileExpression(source, functionSet = functions, variables = null) {
     let text = String(source || "").toLowerCase().replace(/×/g, "*").replace(/÷/g, "/")
-      .replace(/[−–]/g, "-").replace(/π/g, "pi").replace(/\s+/g, "");
+      .replace(/[−–]/g, "-").replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/\s+/g, "");
     if (!text) throw new Error("عبارت خالی است.");
     const tokens = [];
     let i = 0;
@@ -142,8 +142,8 @@
       i += match[0].length;
     }
     const expanded = [];
-    const isAtomEnd = (t) => t === ")" || /^(\d|x$|pi$|e$)/.test(t);
-    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$)/.test(t) || Object.prototype.hasOwnProperty.call(functionSet, t);
+    const isAtomEnd = (t) => t === ")" || /^(\d|x$|pi$|e$|ans$)/.test(t);
+    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$|ans$)/.test(t) || Object.prototype.hasOwnProperty.call(functionSet, t);
     for (let j = 0; j < tokens.length; j++) {
       const previous = tokens[j - 1], current = tokens[j];
       if (j > 0 && isAtomEnd(previous) && isAtomStart(current) && !(Object.prototype.hasOwnProperty.call(functionSet, previous) && current === "(")) expanded.push("*");
@@ -164,6 +164,10 @@
       if (token === "x") return (x) => x;
       if (token === "pi") return () => Math.PI;
       if (token === "e") return () => Math.E;
+      if (variables && Object.prototype.hasOwnProperty.call(variables, token)) {
+        const variableValue = variables[token];
+        return () => variableValue;
+      }
       if (Object.prototype.hasOwnProperty.call(functionSet, token)) {
         if (take() !== "(") throw new Error("پس از نام تابع باید پرانتز باز بیاید.");
         const arg = expression();
@@ -249,92 +253,140 @@
     });
   });
 
-  // Scientific calculator and number theory utilities
-  function updateScientificPreview() {
-    const input = $("scientificInput");
-    const output = $("scientificResult");
-    const expression = input.value.trim();
-    output.classList.remove("result-error");
+  // Scientific calculator (Casio-style device)
+  const calcState = { angle: "deg", ans: 0 };
 
+  function calcFunctions() {
+    const toRad = (value) => (calcState.angle === "deg" ? (value * Math.PI) / 180 : value);
+    const fromRad = (value) => (calcState.angle === "deg" ? (value * 180) / Math.PI : value);
+    return {
+      ...functions,
+      sin: (value) => Math.sin(toRad(value)),
+      cos: (value) => Math.cos(toRad(value)),
+      tan: (value) => (Math.abs(Math.cos(toRad(value))) < 1e-12 ? NaN : Math.tan(toRad(value))),
+      asin: (value) => fromRad(Math.asin(value)),
+      acos: (value) => fromRad(Math.acos(value)),
+      atan: (value) => fromRad(Math.atan(value))
+    };
+  }
+
+  const scientificInput = $("scientificInput");
+  const scientificResult = $("scientificResult");
+  const calcModeLabel = $("calcModeLabel");
+  const calcModeIndicator = $("calcModeIndicator");
+
+  function syncCalcMode() {
+    const label = calcState.angle === "deg" ? "DEG" : "RAD";
+    if (calcModeLabel) calcModeLabel.textContent = label;
+    if (calcModeIndicator) calcModeIndicator.textContent = label;
+  }
+
+  function setCalcResult(text, isError) {
+    if (!scientificResult) return;
+    scientificResult.textContent = text;
+    scientificResult.classList.toggle("result-error", Boolean(isError));
+  }
+
+  function updateScientificPreview() {
+    const expression = scientificInput.value.trim();
     if (!expression) {
-      output.textContent = "پاسخ محاسبه اینجا نمایش داده می‌شود.";
+      setCalcResult("", false);
       return;
     }
-
     try {
-      const value = compileExpression(expression, scientificFunctions)(0);
-      output.textContent = Number.isFinite(value)
-        ? "≈ " + fmt(value, 10)
-        : "نتیجه حقیقی و متناهی نیست.";
-    } catch {
-      output.textContent = "در حال تکمیل عبارت…";
+      const value = compileExpression(expression, calcFunctions(), { ans: calcState.ans })(0);
+      setCalcResult(Number.isFinite(value) ? fmt(value, 10) : "", false);
+    } catch (error) {
+      setCalcResult("", false);
     }
   }
 
   function calculateScientific() {
+    const expression = scientificInput.value.trim();
+    if (!expression) {
+      setCalcResult("", false);
+      return;
+    }
     try {
-      const expression = $("scientificInput").value.trim();
-      const value = compileExpression(expression, scientificFunctions)(0);
+      const value = compileExpression(expression, calcFunctions(), { ans: calcState.ans })(0);
       if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
-      $("scientificResult").textContent = "= " + fmt(value, 10);
-      $("scientificResult").classList.remove("result-error");
+      calcState.ans = value;
+      setCalcResult(fmt(value, 10), false);
     } catch (error) {
-      $("scientificResult").textContent = error.message;
-      $("scientificResult").classList.add("result-error");
+      setCalcResult(error.message, true);
     }
   }
 
-  const scientificInput = $("scientificInput");
-  $("calculatorEvaluate").addEventListener("click", calculateScientific);
-  scientificInput.addEventListener("input", updateScientificPreview);
-  scientificInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      calculateScientific();
-    }
-    if (event.key === "Escape") {
-      scientificInput.value = "";
-      updateScientificPreview();
-    }
-  });
-  $("calculatorClear").addEventListener("click", () => {
-    scientificInput.value = "";
+  function insertCalcText(text) {
+    const start = scientificInput.selectionStart ?? scientificInput.value.length;
+    const end = scientificInput.selectionEnd ?? scientificInput.value.length;
+    scientificInput.setRangeText(text, start, end, "end");
     scientificInput.focus();
     updateScientificPreview();
-  });
-  $("calculatorKeys").addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    const input = scientificInput;
-    const start = input.selectionStart;
-    const end = input.selectionEnd;
+  }
 
-    if (button.dataset.action === "backspace") {
-      const from = start === end ? Math.max(0, start - 1) : start;
-      input.setRangeText("", from, end, "end");
-    } else if (button.dataset.action === "sign") {
-      const selected = input.value.slice(start, end);
-      if (selected) {
-        input.setRangeText("(-1)*(" + selected + ")", start, end, "end");
-      } else {
-        const beforeCursor = input.value.slice(0, start);
-        const match = beforeCursor.match(/(?:^|[+*/^(,\-])(-?(?:\d+\.?\d*|\.\d+))$/);
-        if (match) {
-          const token = match[1];
-          const tokenStart = start - token.length;
-          const replacement = token.startsWith("-") ? token.slice(1) : "-" + token;
-          input.setRangeText(replacement, tokenStart, start, "end");
-        } else {
-          input.setRangeText("-", start, end, "end");
-        }
+  if (scientificInput) {
+    syncCalcMode();
+    scientificInput.addEventListener("input", updateScientificPreview);
+    scientificInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        calculateScientific();
+      } else if (event.key === "Escape") {
+        scientificInput.value = "";
+        updateScientificPreview();
       }
-    } else if (button.dataset.key) {
-      input.setRangeText(button.dataset.key, start, end, "end");
-    }
+    });
+  }
 
-    input.focus();
-    updateScientificPreview();
-  });
+  if ($("calculatorKeys")) {
+    $("calculatorKeys").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const action = button.dataset.action;
+
+      if (action === "mode") {
+        calcState.angle = calcState.angle === "deg" ? "rad" : "deg";
+        syncCalcMode();
+        updateScientificPreview();
+      } else if (action === "backspace") {
+        const start = scientificInput.selectionStart ?? scientificInput.value.length;
+        const end = scientificInput.selectionEnd ?? scientificInput.value.length;
+        const from = start === end ? Math.max(0, start - 1) : start;
+        scientificInput.setRangeText("", from, end, "end");
+        scientificInput.focus();
+        updateScientificPreview();
+      } else if (action === "clear") {
+        scientificInput.value = "";
+        scientificInput.focus();
+        updateScientificPreview();
+      } else if (action === "sign") {
+        const start = scientificInput.selectionStart ?? scientificInput.value.length;
+        const end = scientificInput.selectionEnd ?? scientificInput.value.length;
+        const selected = scientificInput.value.slice(start, end);
+        if (selected) {
+          scientificInput.setRangeText("(-1)*(" + selected + ")", start, end, "end");
+        } else {
+          const beforeCursor = scientificInput.value.slice(0, start);
+          const match = beforeCursor.match(/(?:^|[+*/^(,×÷−–-])(-?(?:\d+\.?\d*|\.\d+))$/);
+          if (match) {
+            const token = match[1];
+            const tokenStart = start - token.length;
+            const replacement = token.startsWith("-") || token.startsWith("−") ? token.slice(1) : "−" + token;
+            scientificInput.setRangeText(replacement, tokenStart, start, "end");
+          } else {
+            scientificInput.setRangeText("−", start, end, "end");
+          }
+        }
+        scientificInput.focus();
+        updateScientificPreview();
+      } else if (action === "evaluate") {
+        calculateScientific();
+      } else if (button.dataset.key !== undefined) {
+        insertCalcText(button.dataset.key);
+      }
+    });
+  }
   function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a; }
   $("calculateGcdLcm").addEventListener("click", () => {
     const raw = $("gcdLcmInput").value.trim();
