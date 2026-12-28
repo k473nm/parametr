@@ -278,7 +278,6 @@
       if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
       $("scientificResult").textContent = "= " + fmt(value, 10);
       $("scientificResult").classList.remove("result-error");
-      const list = loadCalcHistory(); list.unshift({ expr: expression, val: fmt(value, 10) }); saveCalcHistory(list); renderCalcHistory();
     } catch (error) {
       $("scientificResult").textContent = error.message;
       $("scientificResult").classList.add("result-error");
@@ -303,31 +302,6 @@
     scientificInput.focus();
     updateScientificPreview();
   });
-  function loadCalcHistory() {
-    try { return JSON.parse(localStorage.getItem("parametr-calc-history") || "[]"); } catch (e) { return []; }
-  }
-  function saveCalcHistory(list) { try { localStorage.setItem("parametr-calc-history", JSON.stringify(list.slice(0, 30))); } catch (e) {} }
-  function renderCalcHistory() {
-    const box = $("calcHistory"); if (!box) return;
-    const list = loadCalcHistory();
-    box.innerHTML = list.map((item) => "<div data-expr='" + item.expr.replace(/'/g, "") + "'>" + item.expr + " = " + item.val + "</div>").join("");
-    box.querySelectorAll("div").forEach((el) => el.addEventListener("click", () => { scientificInput.value = el.dataset.expr; updateScientificPreview(); }));
-  }
-  if ($("calculatorCopy")) {
-    $("calculatorCopy").addEventListener("click", () => {
-      const text = $("scientificResult").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("کپی شد.")); else toast(text);
-    });
-  }
-  if ($("calculatorVoice")) {
-    $("calculatorVoice").addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return toast("مرورگر از ورودی صوتی پشتیبانی نمی‌کند.");
-      const r = new SR(); r.lang = "fa-IR"; r.onresult = (e) => { scientificInput.value = e.results[0][0].transcript; updateScientificPreview(); }; r.start(); toast("در حال گوش دادن…");
-    });
-  }
-  renderCalcHistory();
-  $("calculatorEvaluate").addEventListener("click", calculateScientific);
   $("calculatorKeys").addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -433,55 +407,13 @@
   $("generatePrimes").addEventListener("click", () => {
     const lower = Number($("primeStart").value);
     const limit = Number($("primeLimit").value);
-    if (!Number.isInteger(lower) || !Number.isInteger(limit) || lower < 2 || limit > 100000 || lower > limit) {
-      return toast("کران‌ها باید صحیح باشند؛ ۲ ≤ کران پایین ≤ کران بالا ≤ ۱۰۰٬۰۰۰.");
+    if (!Number.isInteger(lower) || !Number.isInteger(limit) || lower < 2 || limit > 20000 || lower > limit) {
+      return toast("کران‌ها باید صحیح باشند؛ ۲ ≤ کران پایین ≤ کران بالا ≤ ۲۰٬۰۰۰.");
     }
     const list = sieve(limit).filter((prime) => prime >= lower);
     $("primeStats").innerHTML = "<div><strong>" + fa(list.length) + "</strong><span>تعداد اعداد اول</span></div><div><strong>" + fa(list[list.length - 1] || 0) + "</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>" + fa(lower) + " تا " + fa(limit) + "</strong><span>بازه بررسی</span></div>";
     $("primeOutput").innerHTML = list.map((n) => "<span class='prime-chip'>" + n + "</span>").join("");
-    window.lastPrimeList = list;
   });
-  if ($("savePrimeList")) {
-    $("savePrimeList").addEventListener("click", () => {
-      if (!window.lastPrimeList || !window.lastPrimeList.length) return toast("ابتدا فهرستی تولید کن.");
-      try { localStorage.setItem("parametr-prime-list", JSON.stringify(window.lastPrimeList)); toast("فهرست ذخیره شد."); }
-      catch (e) { toast("ذخیره ناموفق بود."); }
-    });
-  }
-  function modPow(base, exp, mod) {
-    let res = 1n; base = base % mod;
-    while (exp > 0n) { if (exp & 1n) res = (res * base) % mod; exp >>= 1n; base = (base * base) % mod; }
-    return res;
-  }
-  function isProbablePrime(n) {
-    if (n < 2n) return false;
-    for (const p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]) {
-      if (n === p) return true;
-      if (n % p === 0n) return false;
-    }
-    let d = n - 1n; let s = 0n;
-    while ((d & 1n) === 0n) { d >>= 1n; s++; }
-    for (const a of [2n,3n,5n,7n,11n,13n,17n]) {
-      let x = modPow(a, d, n);
-      if (x === 1n || x === n - 1n) continue;
-      let composite = true;
-      for (let r = 1n; r < s; r++) {
-        x = (x * x) % n;
-        if (x === n - 1n) { composite = false; break; }
-      }
-      if (composite) return false;
-    }
-    return true;
-  }
-  if ($("millerTest")) {
-    $("millerTest").addEventListener("click", () => {
-      const raw = toEnglishDigits($("millerInput").value.trim());
-      if (!/^\d+$/.test(raw)) return showResult("millerResult", "یک عدد صحیح مثبت وارد کن.", "result-error");
-      const n = BigInt(raw);
-      const prime = isProbablePrime(n);
-      showResult("millerResult", "<div class='result-main'>" + raw + (prime ? " احتمالاً اول است ✓" : " مرکب است") + "</div><div class='result-sub'>آزمون Miller-Rabin (قطعی برای n < 3.3×10²⁴)</div>", prime ? "result-success" : "result-warning");
-    });
-  }
 
   // Canvas helpers
   function setupCanvas(canvas) {
@@ -593,14 +525,7 @@
     const ax = number("ax"), ay = number("ay"), bx = number("bx"), by = number("by");
     if (![ax, ay, bx, by].every(Number.isFinite)) return;
     const rx = ax + bx, ry = ay + by, mag = Math.hypot(rx, ry), angle = mag < 1e-12 ? NaN : (Math.atan2(ry, rx) * 180 / Math.PI + 360) % 360;
-    const dot = ax * bx + ay * by;
-    const cross = ax * by - ay * bx;
-    const magA = Math.hypot(ax, ay), magB = Math.hypot(bx, by);
-    const between = (magA < 1e-12 || magB < 1e-12) ? NaN : (Math.acos(Math.max(-1, Math.min(1, dot / (magA * magB)))) * 180 / Math.PI);
-    const projScalar = magB < 1e-12 ? NaN : dot / magB;
-    const projX = magB < 1e-12 ? NaN : (dot / (magB * magB)) * bx;
-    const projY = magB < 1e-12 ? NaN : (dot / (magB * magB)) * by;
-    $("vectorResults").innerHTML = "<div><span>A + B</span><strong>(" + fmt(rx) + ", " + fmt(ry) + ")</strong></div><div><span>اندازه برآیند</span><strong>" + fmt(mag) + "</strong></div><div><span>زاویه با محور x</span><strong>" + fmt(angle, 2) + "°</strong></div><div><span>ضرب داخلی A·B</span><strong>" + fmt(dot) + "</strong></div><div><span>ضرب خارجی A×B</span><strong>" + fmt(cross) + "</strong></div><div><span>زاویه بین A و B</span><strong>" + fmt(between, 2) + "°</strong></div><div><span>تصویر A روی B</span><strong>(" + fmt(projX) + ", " + fmt(projY) + ")</strong></div>";
+    $("vectorResults").innerHTML = "<div><span>A + B</span><strong>(" + fmt(rx) + ", " + fmt(ry) + ")</strong></div><div><span>اندازه برآیند</span><strong>" + fmt(mag) + "</strong></div><div><span>زاویه با محور x</span><strong>" + fmt(angle, 2) + "°</strong></div>";
     const { ctx, width, height } = setupCanvas($("vectorCanvas"));
     const max = Math.max(5, Math.abs(ax), Math.abs(ay), Math.abs(bx), Math.abs(by), Math.abs(rx), Math.abs(ry)) * 1.25;
     const scale = Math.min((width - 65) / (2 * max), (height - 55) / (2 * max));
@@ -628,57 +553,6 @@
     const x = (c - b) / a;
     showResult("linearResult", "<div class='result-main'>x = " + fmt(x, 8) + "</div><div class='result-sub'>" + fmt(a) + "x + " + fmt(b) + " = " + fmt(c) + "</div>", "result-success");
   });
-  // Cubic solver (Cardano) and 2x2 linear system (Cramer)
-  function solveCubicEquation(a, b, c, d) {
-    if (Math.abs(a) < 1e-12) {
-      // fall back to quadratic
-      return null;
-    }
-    const p = (3 * a * c - b * b) / (3 * a * a);
-    const q = (2 * b * b * b - 9 * a * b * c + 27 * a * a * d) / (27 * a * a * a);
-    const disc = (q / 2) * (q / 2) + (p / 3) * (p / 3) * (p / 3);
-    const roots = [];
-    if (disc > 1e-12) {
-      const u = Math.cbrt(-q / 2 + Math.sqrt(disc));
-      const v = Math.cbrt(-q / 2 - Math.sqrt(disc));
-      roots.push(u + v - b / (3 * a));
-    } else if (Math.abs(disc) <= 1e-12) {
-      const u = Math.cbrt(-q / 2);
-      roots.push(2 * u - b / (3 * a));
-      roots.push(-u - b / (3 * a));
-    } else {
-      const rho = Math.sqrt(-(p / 3) * (p / 3) * (p / 3));
-      const theta = Math.acos(Math.max(-1, Math.min(1, (-q / 2) / rho)));
-      for (let k = 0; k < 3; k++) {
-        roots.push(2 * Math.sqrt(-p / 3) * Math.cos((theta + 2 * Math.PI * k) / 3) - b / (3 * a));
-      }
-    }
-    return roots;
-  }
-  if ($("solveCubic")) {
-    $("solveCubic").addEventListener("click", () => {
-      const a = number("cubA"), b = number("cubB"), c = number("cubC"), d = number("cubD");
-      if (![a, b, c, d].every(Number.isFinite)) return showResult("cubicResult", "ضرایب را به‌درستی وارد کن.", "result-error");
-      const roots = solveCubicEquation(a, b, c, d);
-      if (!roots) return showResult("cubicResult", "a نمی‌تواند صفر باشد.", "result-error");
-      let html = "<div class='result-sub'>معادله: " + fmt(a) + "x³ + " + fmt(b) + "x² + " + fmt(c) + "x + " + fmt(d) + " = 0</div>";
-      roots.forEach((r, i) => { html += "<div class='result-main'>x" + (i + 1) + " = " + fmt(r, 8) + "</div>"; });
-      showResult("cubicResult", html, "result-success");
-    });
-  }
-  if ($("solveSystem")) {
-    $("solveSystem").addEventListener("click", () => {
-      const a1 = number("sA1"), b1 = number("sB1"), c1 = number("sC1");
-      const a2 = number("sA2"), b2 = number("sB2"), c2 = number("sC2");
-      if (![a1, b1, c1, a2, b2, c2].every(Number.isFinite)) return showResult("systemResult", "همه ضرایب را وارد کن.", "result-error");
-      const det = a1 * b2 - a2 * b1;
-      if (Math.abs(det) < 1e-12) return showResult("systemResult", "سیستم یا بدون جواب است یا بی‌نهایت جواب دارد (det=0).", "result-warning");
-      const x = (c1 * b2 - c2 * b1) / det;
-      const y = (a1 * c2 - a2 * c1) / det;
-      showResult("systemResult", "<div class='result-main'>x = " + fmt(x, 8) + "</div><div class='result-main'>y = " + fmt(y, 8) + "</div><div class='result-sub'>det = " + fmt(det) + "</div>", "result-success");
-    });
-  }
-
   $("solveQuadratic").addEventListener("click", () => {
     const a = number("quadA"), b = number("quadB"), c = number("quadC");
     if (![a, b, c].every(Number.isFinite)) return showResult("quadraticResult", "ضرایب را به‌درستی وارد کن.", "result-error");

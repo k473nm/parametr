@@ -1,23 +1,15 @@
-const CACHE_NAME = "parametr-shell-v34";
+const CACHE_NAME = "parametr-shell-v33";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./tools.html",
   "./factorization.html",
   "./graph.html",
-  "./matrices.html",
-  "./complex.html",
-  "./stats.html",
-  "./calculus.html",
-  "./sequences.html",
-  "./geometry.html",
-  "./404.html",
   "./tiling.html",
   "./assets/css/style.css?v=10",
   "./assets/css/glass.css?v=2",
   "./assets/css/experience.css?v=2",
   "./assets/css/studio.css?v=1",
-  "./assets/js/parser.js?v=1",
   "./assets/js/app.js?v=12",
   "./manifest.webmanifest",
   "./assets/icon.svg?v=2"
